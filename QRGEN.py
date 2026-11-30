@@ -1,4 +1,5 @@
 import qrcode
+import requests
 
 
 def generate_qr_code(
@@ -6,11 +7,21 @@ def generate_qr_code(
     filename: str = "website_qr.png",
     fill_color: str = "black",
     back_color: str = "white",
-) -> str:
-    
+) -> str | None:
+
     # Automatically prepend https:// if the user omitted the protocol
     if not url.startswith(("http://", "https://")):
         url = f"https://{url}"
+
+    ## qrcode should not be generated if the website does not exist
+    try:
+        response = requests.get(url, timeout=5)
+        if response.status_code != 200:
+            print(f"Warning: The URL returned a status code of {response.status_code}.")
+            return None
+    except requests.RequestException:
+        print("Error: This website does not exist or could not be reached.")
+        return None
 
     # Configure the QR code layout and error correction
     qr = qrcode.QRCode(
@@ -36,4 +47,5 @@ if __name__ == "__main__":
         print("Error: URL cannot be empty.")
     else:
         output_file = generate_qr_code(user_url)
-        print(f"QR code generated and saved as '{output_file}'")
+        if output_file:
+            print(f"QR code generated and saved as '{output_file}'")

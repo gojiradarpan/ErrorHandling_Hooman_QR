@@ -40,3 +40,7 @@ Output:
 Saved scannable PNG image to website_qr.png
 
 
+UPDATE from my side:
+I have added an error handling from line 17 to 24 that checks if the website actually exists before it creates a website.
+The error handling code still has flaws because there are chances of a real website getting rejected, therefore no QR code generation.
+I have however added a very small understandable code for now.
